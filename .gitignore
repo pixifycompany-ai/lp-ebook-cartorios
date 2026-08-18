@@ -11,3 +11,6 @@ Captura de Tela*.png
 
 # Claude Code local
 .claude/settings.local.json
+
+# build de preview
+preview-lp-r3.html

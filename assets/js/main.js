@@ -151,26 +151,7 @@
   $$('[data-count]').forEach((el) => cio.observe(el));
 
   /* ---------------------------------------------------------
-     7. RAIL: arrastar com o mouse
-  --------------------------------------------------------- */
-  const rail = $('[data-rail]');
-  if (rail) {
-    let down = false, sx = 0, sl = 0;
-    rail.addEventListener('pointerdown', (e) => {
-      down = true; sx = e.clientX; sl = rail.scrollLeft; rail.setPointerCapture(e.pointerId);
-      rail.style.cursor = 'grabbing';
-    });
-    rail.addEventListener('pointermove', (e) => {
-      if (!down) return;
-      rail.scrollLeft = sl - (e.clientX - sx);
-    });
-    const up = () => { down = false; rail.style.cursor = ''; };
-    rail.addEventListener('pointerup', up);
-    rail.addEventListener('pointercancel', up);
-  }
-
-  /* ---------------------------------------------------------
-     8. COOKIES (LGPD)
+     7. COOKIES (LGPD)
   --------------------------------------------------------- */
   const bar = $('#cookieBar');
   function openCookies() {
@@ -198,7 +179,7 @@
   );
 
   /* ---------------------------------------------------------
-     9. MODAIS
+     8. MODAIS
   --------------------------------------------------------- */
   let lastFocus = null;
   function openModal(el) {
@@ -225,7 +206,7 @@
   );
 
   /* ---------------------------------------------------------
-     10. FORMULÁRIO + WEBHOOK
+     9. FORMULÁRIO + WEBHOOK
   --------------------------------------------------------- */
   const form = $('#leadForm');
   const btn = $('#submitBtn');
@@ -381,7 +362,7 @@
   });
 
   /* ---------------------------------------------------------
-     11. MISC
+     10. MISC
   --------------------------------------------------------- */
   $('#year').textContent = new Date().getFullYear();
 })();

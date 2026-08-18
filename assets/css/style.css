@@ -347,19 +347,6 @@ body.has-pointer .spotlight{ opacity:1; }
 }
 .stat span{ display:block; margin-top:10px; font-size:13.5px; font-weight:600; color:rgba(255,255,255,.62); letter-spacing:.01em; }
 
-/* ---------- RAIL ---------- */
-.rail{ overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding-block:12px 30px; scroll-snap-type:x proximity; }
-.rail::-webkit-scrollbar{ display:none; }
-.rail__track{ display:flex; gap:22px; padding-inline:max(20px, calc((100vw - var(--wrap))/2)); width:max-content; }
-.page{ margin:0; flex:none; width:270px; scroll-snap-align:center; }
-.page img{
-  width:100%; border-radius:var(--r-m); box-shadow:var(--shadow-m);
-  transition:transform .6s var(--ease-out), box-shadow .6s var(--ease-out);
-}
-.page:hover img{ transform:translateY(-8px) scale(1.02); box-shadow:var(--shadow-l); }
-.page figcaption{ margin-top:14px; font-size:13px; font-weight:700; color:var(--ink-3); text-align:center; letter-spacing:-.01em; }
-.rail__hint{ text-align:center; font-size:12.5px; font-weight:600; color:var(--ink-3); letter-spacing:.05em; text-transform:uppercase; }
-
 /* ---------- CTA / FORM ---------- */
 .cta{ scroll-margin-top:90px; }
 .cta__grid{ display:grid; grid-template-columns:1fr .86fr; gap:56px; align-items:center; }
@@ -544,7 +531,6 @@ body.has-pointer .spotlight{ opacity:1; }
   body.cookie-open .sticky-cta{ display:none; }
   .foot__inner{ flex-direction:column; align-items:flex-start; }
   .modal__card{ padding:38px 24px 28px; }
-  .page{ width:220px; }
 }
 
 /* ---------- FIX: linhas com gradiente animam inteiras
