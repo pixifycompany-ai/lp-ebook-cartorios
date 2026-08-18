@@ -1,0 +1,179 @@
+{
+  "name": "R3 — Leads E-book Colaboradores de Cartórios",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "0eba10a0-5736-497e-b48d-dbff94e51618",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://lp.r3educacao.com.br"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook LP",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-160, 0],
+      "webhookId": "0eba10a0-5736-497e-b48d-dbff94e51618"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Organiza o payload da landing page, venha ele como JSON ou como formulário.\nconst saida = [];\n\nfor (const item of $input.all()) {\n  const raiz = item.json || {};\n\n  // O nó Webhook entrega o conteúdo em `body`. Se vier como texto, tenta interpretar.\n  let d = raiz.body !== undefined ? raiz.body : raiz;\n  if (typeof d === 'string') {\n    try {\n      d = JSON.parse(d);\n    } catch (e) {\n      d = Object.fromEntries(new URLSearchParams(d));\n    }\n  }\n  if (!d || typeof d !== 'object') d = {};\n\n  const texto = (v) => (v === undefined || v === null ? '' : String(v).trim());\n  const bool = (v) => v === true || v === 'true' || v === '1' || v === 1;\n\n  // ---- nome ----\n  const nome = texto(d.nome)\n    .replace(/\\s+/g, ' ')\n    .split(' ')\n    .map((p) => (p.length > 2 ? p[0].toUpperCase() + p.slice(1).toLowerCase() : p.toLowerCase()))\n    .join(' ');\n  const primeiroNome = nome.split(' ')[0] || '';\n\n  // ---- e-mail ----\n  const email = texto(d.email).toLowerCase();\n  const emailValido = /^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(email);\n\n  // ---- telefone ----\n  const digitos = texto(d.telefone).replace(/\\D/g, '').replace(/^55(?=\\d{10,11}$)/, '');\n  const ddd = digitos.slice(0, 2);\n  const telefoneValido = digitos.length === 10 || digitos.length === 11;\n  const telefoneFormatado = telefoneValido\n    ? digitos.length === 11\n      ? `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`\n      : `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`\n    : texto(d.telefone);\n  const e164 = telefoneValido ? '+55' + digitos : '';\n  const whatsapp = telefoneValido ? 'https://wa.me/55' + digitos : '';\n\n  // ---- data/hora de Brasília ----\n  const agora = new Date();\n  const fmt = (opcoes) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', ...opcoes }).format(agora);\n  const dataHora = fmt({ dateStyle: 'short', timeStyle: 'medium' }).replace(',', ''); // dd/mm/aaaa hh:mm:ss\n\n  // ---- origem ----\n  const ua = texto(d.user_agent) || texto((raiz.headers || {})['user-agent']);\n  const dispositivo = /Mobile|Android|iPhone|iPad/i.test(ua) ? 'Mobile' : 'Desktop';\n  const referrer = texto(d.referrer);\n  let canal = texto(d.utm_source);\n  if (!canal) {\n    if (d.gclid) canal = 'google-ads';\n    else if (d.fbclid) canal = 'meta-ads';\n    else if (referrer) canal = (referrer.split('/')[2] || 'referral');\n    else canal = 'direto';\n  }\n\n  const valido = nome.length >= 3 && emailValido && telefoneValido;\n\n  saida.push({\n    json: {\n      data_hora: dataHora,\n      data_iso: agora.toISOString(),\n      nome: nome,\n      primeiro_nome: primeiroNome,\n      email: email,\n      telefone: telefoneFormatado,\n      telefone_e164: e164,\n      ddd: ddd,\n      whatsapp: whatsapp,\n      produto: texto(d.produto) || 'E-book Colaboradores de Cartorios',\n      origem: texto(d.origem) || 'lp.r3educacao.com.br',\n      canal: canal,\n      pagina: texto(d.pagina),\n      referrer: referrer,\n      utm_source: texto(d.utm_source),\n      utm_medium: texto(d.utm_medium),\n      utm_campaign: texto(d.utm_campaign),\n      utm_content: texto(d.utm_content),\n      utm_term: texto(d.utm_term),\n      gclid: texto(d.gclid),\n      fbclid: texto(d.fbclid),\n      consentimento_lgpd: bool(d.consentimento_lgpd) ? 'Sim' : 'Nao',\n      consentimento_cookies: texto(d.consentimento_cookies) || 'nao_definido',\n      dispositivo: dispositivo,\n      user_agent: ua,\n      valido: valido,\n      motivo_recusa: valido\n        ? ''\n        : [\n            nome.length < 3 ? 'nome' : null,\n            emailValido ? null : 'email',\n            telefoneValido ? null : 'telefone',\n          ]\n            .filter(Boolean)\n            .join(', '),\n    },\n  });\n}\n\nreturn saida;"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Organizar dados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [60, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-valido",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Dados válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [280, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            { "id": "c01", "name": "Data/Hora", "value": "={{ $json.data_hora }}", "type": "string" },
+            { "id": "c02", "name": "Nome", "value": "={{ $json.nome }}", "type": "string" },
+            { "id": "c03", "name": "Primeiro Nome", "value": "={{ $json.primeiro_nome }}", "type": "string" },
+            { "id": "c04", "name": "E-mail", "value": "={{ $json.email }}", "type": "string" },
+            { "id": "c05", "name": "Telefone", "value": "={{ $json.telefone }}", "type": "string" },
+            { "id": "c06", "name": "Telefone E164", "value": "={{ $json.telefone_e164 }}", "type": "string" },
+            { "id": "c07", "name": "DDD", "value": "={{ $json.ddd }}", "type": "string" },
+            { "id": "c08", "name": "WhatsApp", "value": "={{ $json.whatsapp }}", "type": "string" },
+            { "id": "c09", "name": "Produto", "value": "={{ $json.produto }}", "type": "string" },
+            { "id": "c10", "name": "Origem", "value": "={{ $json.origem }}", "type": "string" },
+            { "id": "c11", "name": "Canal", "value": "={{ $json.canal }}", "type": "string" },
+            { "id": "c12", "name": "UTM Source", "value": "={{ $json.utm_source }}", "type": "string" },
+            { "id": "c13", "name": "UTM Medium", "value": "={{ $json.utm_medium }}", "type": "string" },
+            { "id": "c14", "name": "UTM Campaign", "value": "={{ $json.utm_campaign }}", "type": "string" },
+            { "id": "c15", "name": "UTM Content", "value": "={{ $json.utm_content }}", "type": "string" },
+            { "id": "c16", "name": "UTM Term", "value": "={{ $json.utm_term }}", "type": "string" },
+            { "id": "c17", "name": "Referrer", "value": "={{ $json.referrer }}", "type": "string" },
+            { "id": "c18", "name": "Dispositivo", "value": "={{ $json.dispositivo }}", "type": "string" },
+            { "id": "c19", "name": "Consentimento LGPD", "value": "={{ $json.consentimento_lgpd }}", "type": "string" },
+            { "id": "c20", "name": "Consentimento Cookies", "value": "={{ $json.consentimento_cookies }}", "type": "string" }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Colunas da planilha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, -100]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "COLE_AQUI_O_ID_DA_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Google Sheets — gravar lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [740, -100]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mensagem: 'Lead registrado com sucesso' }) }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Responder 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [980, -100]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'Dados incompletos', campos: $json.motivo_recusa }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Responder 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [520, 120]
+    }
+  ],
+  "connections": {
+    "Webhook LP": {
+      "main": [[{ "node": "Organizar dados", "type": "main", "index": 0 }]]
+    },
+    "Organizar dados": {
+      "main": [[{ "node": "Dados válidos?", "type": "main", "index": 0 }]]
+    },
+    "Dados válidos?": {
+      "main": [
+        [{ "node": "Colunas da planilha", "type": "main", "index": 0 }],
+        [{ "node": "Responder 400", "type": "main", "index": 0 }]
+      ]
+    },
+    "Colunas da planilha": {
+      "main": [[{ "node": "Google Sheets — gravar lead", "type": "main", "index": 0 }]]
+    },
+    "Google Sheets — gravar lead": {
+      "main": [[{ "node": "Responder 200", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -61,6 +61,39 @@ preflight → `navigator.sendBeacon`.
 
 ---
 
+## Fluxo do n8n
+
+`n8n/fluxo-leads-ebook.json` — importe em **n8n → Workflows → Import from File**.
+
+```
+Webhook LP (POST) → Organizar dados → Dados válidos? → Colunas da planilha
+                                            │                    ↓
+                                            │          Google Sheets (append) → Responder 200
+                                            └─ inválido → Responder 400
+```
+
+Depois de importar:
+
+1. **Google Sheets — gravar lead**: selecionar a credencial, colar o **ID da planilha**
+   no lugar de `COLE_AQUI_O_ID_DA_PLANILHA` e conferir o nome da aba (`Leads`).
+2. Ativar o workflow.
+
+A primeira linha da aba precisa ter exatamente estes cabeçalhos (o append usa
+*Map Automatically*):
+
+```
+Data/Hora | Nome | Primeiro Nome | E-mail | Telefone | Telefone E164 | DDD | WhatsApp |
+Produto | Origem | Canal | UTM Source | UTM Medium | UTM Campaign | UTM Content |
+UTM Term | Referrer | Dispositivo | Consentimento LGPD | Consentimento Cookies
+```
+
+O nó *Organizar dados* aceita o payload em JSON ou form-urlencoded, normaliza o nome,
+valida e-mail e telefone, monta `+55…` e o link do WhatsApp, carimba a data/hora de
+Brasília e deduz o canal (UTM → gclid → fbclid → referrer → direto). Lead incompleto
+não entra na planilha: volta 400 dizendo qual campo falhou.
+
+---
+
 ## Entrega do e-book
 
 Após o envio, abre um modal com o link direto do Google Drive:
