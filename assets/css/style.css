@@ -1,5 +1,5 @@
 /* =========================================================
-   R3 EDUCACIONAL — LP E-BOOK COLABORADORES DE CARTÓRIOS
+   R3 EDUCAÇÃO — LP E-BOOK COLABORADORES DE CARTÓRIOS
    Identidade: roxo #7B469F · laranja #F4702F · azul #0D85C4 · verde #00B061
    ========================================================= */
 
@@ -116,7 +116,7 @@ body.has-pointer .spotlight{ opacity:1; }
 .nav.is-hidden .nav__inner{ transform:translateY(-140%); }
 .nav.is-stuck .nav__inner{ height:64px; background:rgba(255,255,255,.78); }
 .nav__brand{ display:flex; align-items:center; gap:11px; text-decoration:none; font-size:15px; letter-spacing:-.02em; white-space:nowrap; }
-.nav__brand img{ width:36px; height:36px; border-radius:9px; }
+.nav__brand img{ width:38px; height:38px; padding:4px; background:#fff; border-radius:11px; box-shadow:0 1px 3px rgba(20,10,35,.08); }
 .nav__brand span{ font-weight:500; color:var(--ink-2); }
 .nav__brand b{ font-weight:800; color:var(--ink); }
 .nav__links{ display:flex; gap:6px; margin-left:auto; }
@@ -357,7 +357,7 @@ body.has-pointer .spotlight{ opacity:1; }
   background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;
 }
 .cta__mini{ display:flex; align-items:center; gap:14px; margin-top:36px; padding:16px 22px; border-radius:var(--r-m); width:fit-content; }
-.cta__mini img{ width:44px; height:44px; border-radius:11px; }
+.cta__mini img{ width:46px; height:46px; padding:4px; background:#fff; border-radius:13px; box-shadow:0 1px 3px rgba(20,10,35,.08); }
 .cta__mini b{ display:block; font-size:15px; letter-spacing:-.02em; }
 .cta__mini span{ font-size:13px; color:var(--ink-3); font-weight:600; }
 
@@ -432,7 +432,7 @@ body.has-pointer .spotlight{ opacity:1; }
 .foot{ position:relative; overflow:hidden; padding:64px 0 0; background:var(--purple-x); color:#fff; margin-top:clamp(40px,6vw,90px); }
 .foot__inner{ display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap; padding-bottom:56px; }
 .foot__brand{ display:flex; align-items:center; gap:14px; }
-.foot__brand img{ width:46px; height:46px; border-radius:12px; }
+.foot__brand img{ width:48px; height:48px; padding:4px; background:#fff; border-radius:14px; }
 .foot__brand b{ display:block; font-size:16px; letter-spacing:-.02em; }
 .foot__brand span{ font-size:13px; color:rgba(255,255,255,.55); font-weight:600; }
 .foot__links{ display:flex; gap:24px; flex-wrap:wrap; }
@@ -509,7 +509,7 @@ body.has-pointer .spotlight{ opacity:1; }
 }
 @media (max-width:920px){
   .nav__links{ display:none; }
-  .nav__inner{ margin-left:auto; }
+  .nav__inner{ justify-content:space-between; padding-right:10px; }
   .hero__grid{ grid-template-columns:1fr; gap:40px; text-align:left; min-height:auto; padding-block:20px 56px; }
   .hero__art{ order:2; }
   .hero__copy{ order:1; }

@@ -1,4 +1,4 @@
-# LP — E-book "Colaboradores de Cartórios" · R3 Educacional
+# LP — E-book "Colaboradores de Cartórios" · R3 Educação
 
 Landing page de captura (lead magnet) para o e-book gratuito **Colaboradores de Cartórios: um dos principais pilares para a excelência**.
 

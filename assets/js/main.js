@@ -1,5 +1,5 @@
 /* =========================================================
-   R3 EDUCACIONAL — LP E-book Colaboradores de Cartórios
+   R3 EDUCAÇÃO — LP E-book Colaboradores de Cartórios
    ========================================================= */
 (function () {
   'use strict';
