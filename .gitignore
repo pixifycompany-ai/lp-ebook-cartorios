@@ -8,3 +8,6 @@ Icon?
 # o PDF precisa ficar atrás do formulário)
 *.pdf
 Captura de Tela*.png
+
+# Claude Code local
+.claude/settings.local.json
