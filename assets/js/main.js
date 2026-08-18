@@ -7,6 +7,7 @@
   const WEBHOOK = 'https://automacaowebhook.pixify.company/webhook/0eba10a0-5736-497e-b48d-dbff94e51618';
   const CONSENT_KEY = 'r3_cookie_consent_v1';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DEBUG = new URLSearchParams(location.search).has('debug');
   const $ = (s, c) => (c || document).querySelector(s);
   const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
 
@@ -274,8 +275,13 @@
     return fd.toString();
   }
 
+  function log(step, detail) {
+    if (DEBUG) console.log('[webhook] ' + step, detail === undefined ? '' : detail);
+  }
+
   async function send(payload) {
-    // 1) JSON com CORS — funciona quando o webhook do n8n libera a origem.
+    // 1) JSON com CORS — o caminho correto. Exige, no nó Webhook do n8n:
+    //    HTTP Method = POST  e  Allowed Origins (CORS) = https://lp.r3educacao.com.br
     //    Se o preflight falhar, o POST nem chega a ser enviado (sem risco de duplicar).
     try {
       const r = await fetch(WEBHOOK, {
@@ -283,11 +289,15 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      log('json ->', r.status);
       if (r.ok) return true;
       if (r.status >= 400) return false; // chegou no servidor e foi recusado
-    } catch (_) { /* CORS/preflight bloqueado — cai para o plano B */ }
+    } catch (e) {
+      log('json bloqueado pelo CORS', e.message);
+    }
 
-    // 2) Requisição "simples" (sem preflight): o n8n recebe os campos já separados.
+    // 2) Requisição "simples" (sem preflight): entrega mesmo sem CORS liberado,
+    //    mas a resposta é opaca — não dá para saber se o n8n aceitou.
     try {
       await fetch(WEBHOOK, {
         method: 'POST',
@@ -295,18 +305,25 @@
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
         body: toForm(payload),
       });
+      log('form-urlencoded enviado (resposta opaca)');
       return true;
-    } catch (_) {}
+    } catch (e) {
+      log('form-urlencoded falhou', e.message);
+    }
 
     // 3) Último recurso.
     try {
       if (navigator.sendBeacon) {
-        return navigator.sendBeacon(
+        const ok = navigator.sendBeacon(
           WEBHOOK,
           new Blob([toForm(payload)], { type: 'application/x-www-form-urlencoded' })
         );
+        log('sendBeacon ->', ok);
+        return ok;
       }
-    } catch (_) {}
+    } catch (e) {
+      log('sendBeacon falhou', e.message);
+    }
 
     return false;
   }
