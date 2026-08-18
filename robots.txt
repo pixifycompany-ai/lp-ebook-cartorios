@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /*.pdf$
+
+Sitemap: https://lp.r3educacao.com.br/sitemap.xml

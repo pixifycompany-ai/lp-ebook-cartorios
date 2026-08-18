@@ -1,0 +1,10 @@
+# macOS / iCloud
+.DS_Store
+.AppleDouble
+Icon?
+._*
+
+# Arquivos-fonte (não devem ir para o servidor público:
+# o PDF precisa ficar atrás do formulário)
+*.pdf
+Captura de Tela*.png
