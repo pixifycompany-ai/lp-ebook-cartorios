@@ -1,5 +1,8 @@
 # LP — E-book "Colaboradores de Cartórios" · R3 Educação
 
+> Passando o projeto para frente? Comece pelo **[HANDOFF.md](HANDOFF.md)** —
+> acessos, status verificado, pendências e o que quebra com o quê.
+
 Landing page de captura (lead magnet) para o e-book gratuito **Colaboradores de Cartórios: um dos principais pilares para a excelência**.
 
 **Domínio:** https://lp.r3educacao.com.br
